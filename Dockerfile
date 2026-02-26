@@ -7,13 +7,14 @@ RUN npm config set update-notifier false && \
   npm ci
 RUN npm run build self-host-planning-poker
 
-FROM docker.io/library/python:3.11.7-alpine3.18
-RUN adduser -H -D -u 1001 -G root default
+FROM docker.io/library/python:3.14-alpine3.21
+RUN apk upgrade --no-cache && \
+  adduser -H -D -u 1001 -G root default
 WORKDIR /app
 COPY --chown=1001:0 flask/ ./
 COPY --chown=1001:0 --from=node_builder /angular/dist/self-host-planning-poker ./static
-RUN pip install --upgrade pip && \
-  pip install --requirement requirements.txt && \
+RUN pip install --no-cache-dir --upgrade pip && \
+  pip install --no-cache-dir --requirement requirements.txt && \
   mkdir /data && \
   chown -R 1001:0 /app /data && \
   chmod -R g+w /app /data
